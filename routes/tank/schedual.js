@@ -21,9 +21,6 @@ module.exports = () =>{
                 return;
             }
             await Sensor.bulkCreate(sensorData);
-            for(const [device_id] of sensorState){
-                resetSensorState(device_id);
-            }
         } catch (error) {
             console.log(`온도 저장 실패:${error}`);
         }
@@ -106,6 +103,9 @@ module.exports = () =>{
                 })
             )
             await Daily.bulkCreate(datas.filter(Boolean))
+            for(const [device_id] of sensorState){
+                resetSensorState(device_id);
+            }
         } catch (error) {
             console.error(error)
         }

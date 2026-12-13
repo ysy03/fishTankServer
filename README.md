@@ -35,9 +35,7 @@
 
 ### API 명세서
 ---
-  + [SwaggerApi명세서](http://localhost:3000/api-docs) 
-    + (백엔드 서버 실행 후 확인 가능)
-  + pdf파일은 추후에 올릴 예정
+  [API명세서로 이동하기](./API명세서%2032dc887ce7c38017af6ed422384df57e.pdf)
 
 ### 담당 역할 및 기여 내용
 ---

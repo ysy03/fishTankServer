@@ -1,3 +1,4 @@
+const { fn, Op } = require('sequelize');
 const {Tank,Alert} = require('../../models');
 
 const sensorState = new Map();//최고온도,최저온도 저장
@@ -6,6 +7,7 @@ const tankcache = new Map();//탱크 정보
 const TempalertState = new Map();//알림 지정
 const WqalertState = new Map();
 const commandState = new Map();
+const invalidTemps = new Map();
 
 function addClients(device_id,res){
     console.log('들어옴');
@@ -46,10 +48,11 @@ async function sendToUser(device_id,data){
             return;
         }  
     }
-    const validTemp = typeof Number(data.temperature)&&
-                        Number.isFinite(data.temperature)&&
-                        data.temperature > 0 &&
-                        data.temperature < 70;
+    const validTemp =
+        typeof data.temperature === 'number' &&
+        Number.isFinite(data.temperature) &&
+        data.temperature > 0 &&
+        data.temperature < 70;
     if(validTemp){
         if(tank.min_temp > data.temperature){
             await inspectTemp(device_id,'temp','dangerous','low')
@@ -57,6 +60,24 @@ async function sendToUser(device_id,data){
             await inspectTemp(device_id,'temp','dangerous','high');
         }else{
             await inspectTemp(device_id,'temp','normal',null);
+        }
+    }
+    else{
+        const now = new Date();
+        const today = new Date();
+        today.setHours(0,0,0,0);
+        const tomorrow = new Date();
+        tomorrow.setDate(today.getDate()+1);
+        tomorrow.setHours(0,0,0,0);
+        const invalidtemp = invalidTemps.get(device_id);
+        const alreadyAlert = invalidtemp && invalidtemp < tomorrow && today <= invalidtemp;
+        if(!alreadyAlert){
+            const alert = await Alert.create({
+                device_id,
+                type:'invalidTemp',
+                status:'dangerous'
+            })
+            invalidTemps.set(device_id,alert);
         }
     }
     if(tank.warning_waterquality < data.water_quality ){

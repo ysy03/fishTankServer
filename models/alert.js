@@ -27,7 +27,7 @@ module.exports = (sequelize,DataTypes) =>{
             onDelete:'CASCADE'
         },
         type:{
-            type:DataTypes.ENUM('temp','waterquality','feed','waterChange'),
+            type:DataTypes.ENUM('temp','waterquality','feed','waterChange','invalidTemp'),
             allowNull:false
         },
         status:{
